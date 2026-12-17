@@ -26,15 +26,26 @@ export default function HistoryPage() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   useEffect(() => {
+    // 1. Pehle browser cache se foran user show karein (0ms loading)
+    const cached = localStorage.getItem("skinai_user");
+    if (cached) {
+      try {
+        setUser(JSON.parse(cached));
+      } catch {}
+    }
+
+    // 2. Background mein user verify aur history load karein
     const loadData = async () => {
       try {
         const userRes = await fetch("/api/auth/me");
         if (!userRes.ok) {
+          localStorage.removeItem("skinai_user");
           router.push("/login");
           return;
         }
         const userData = await userRes.json();
         setUser(userData.user);
+        localStorage.setItem("skinai_user", JSON.stringify(userData.user));
 
         const histRes = await fetch("/api/history");
         if (histRes.ok) {
@@ -58,6 +69,7 @@ export default function HistoryPage() {
   };
 
   const handleLogout = async () => {
+    localStorage.removeItem("skinai_user");
     await fetch("/api/auth/logout", { method: "POST" });
     router.push("/login");
   };

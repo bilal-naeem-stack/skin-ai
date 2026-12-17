@@ -32,15 +32,26 @@ export default function ChatbotPage() {
   const bottomRef = useRef(null);
 
   useEffect(() => {
+    // 1. Pehle browser cache se foran user show karein (0ms loading)
+    const cached = localStorage.getItem("skinai_user");
+    if (cached) {
+      try {
+        setUser(JSON.parse(cached));
+      } catch {}
+    }
+
+    // 2. Background mein silently server se verify/update karein
     const fetchUser = async () => {
       try {
         const res = await fetch("/api/auth/me");
         if (!res.ok) {
+          localStorage.removeItem("skinai_user");
           router.push("/login");
           return;
         }
         const data = await res.json();
         setUser(data.user);
+        localStorage.setItem("skinai_user", JSON.stringify(data.user));
       } catch {
         router.push("/login");
       }
@@ -93,6 +104,7 @@ export default function ChatbotPage() {
   };
 
   const handleLogout = async () => {
+    localStorage.removeItem("skinai_user");
     await fetch("/api/auth/logout", { method: "POST" });
     router.push("/login");
   };
