@@ -7,7 +7,10 @@ export async function POST(req) {
   try {
     await connectDB();
 
-    const { name, email, password } = await req.json();
+    const body = await req.json();
+    const name = body?.name?.trim();
+    const email = body?.email?.trim().toLowerCase();
+    const password = body?.password;
 
     // Basic validation
     if (!name || !email || !password) {
@@ -25,7 +28,7 @@ export async function POST(req) {
     }
 
     // Check if user already exists
-    const existingUser = await User.findOne({ email: email.toLowerCase() });
+    const existingUser = await User.findOne({ email });
     if (existingUser) {
       return NextResponse.json(
         { error: "Email is already registered." },
@@ -39,7 +42,7 @@ export async function POST(req) {
     // Create user
     const newUser = await User.create({
       name,
-      email: email.toLowerCase(),
+      email,
       password: hashedPassword,
       role: "user",
     });
@@ -57,10 +60,23 @@ export async function POST(req) {
       { status: 201 }
     );
   } catch (error) {
-  console.error("REGISTER ERROR:", error);
-  return NextResponse.json(
-    { error: error.message || "Something went wrong. Please try again." },
-    { status: 500 }
-  );
-}
+    console.error("REGISTER ERROR:", error);
+
+    // Duplicate email error handle (MongoDB code 11000)
+    if (error.code === 11000) {
+      return NextResponse.json(
+        { error: "Email is already registered." },
+        { status: 409 }
+      );
+    }
+
+    return NextResponse.json(
+      {
+        error:
+          error?.message ||
+          "Something went wrong. Please try again.",
+      },
+      { status: 500 }
+    );
+  }
 }
