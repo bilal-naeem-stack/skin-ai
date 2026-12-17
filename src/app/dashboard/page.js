@@ -64,12 +64,17 @@ export default function DashboardPage() {
     setError("");
     setResult(null);
     setSelectedFile(file);
-    setPreviewUrl(URL.createObjectURL(file));
+
+    const reader = new FileReader();
+    reader.onloadend = () => {
+      setPreviewUrl(reader.result); // Base64 imageUrl
+    };
+    reader.readAsDataURL(file);
   };
 
   const handleAnalyze = async (e) => {
     e.preventDefault();
-    if (!selectedFile) {
+    if (!previewUrl) {
       setError("Please select a photo first.");
       return;
     }
@@ -79,12 +84,13 @@ export default function DashboardPage() {
     setResult(null);
 
     try {
-      const formData = new FormData();
-      formData.append("image", selectedFile);
-
       const res = await fetch("/api/analyze", {
         method: "POST",
-        body: formData,
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          imageUrl: previewUrl,
+          dayLabel: "General",
+        }),
       });
 
       const data = await res.json();
@@ -92,7 +98,7 @@ export default function DashboardPage() {
         setError(data.error || "Analysis failed. Please try again.");
         return;
       }
-      setResult(data);
+      setResult(data.analysis);
     } catch {
       setError("Network error. Please try again.");
     } finally {
@@ -359,16 +365,50 @@ export default function DashboardPage() {
           </form>
 
           {result && (
-            <div className="bg-zinc-900/80 border border-zinc-800 rounded-2xl p-6 space-y-3">
+            <div className="bg-zinc-900/80 border border-zinc-800 rounded-2xl p-6 space-y-5">
               <div className="flex items-center gap-2 text-emerald-400 font-semibold">
                 <Sparkles className="w-4 h-4" />
                 Analysis Result
               </div>
-              <pre className="text-sm text-zinc-200 whitespace-pre-wrap leading-relaxed bg-zinc-950 p-4 rounded-xl border border-zinc-800">
-                {typeof result === "string"
-                  ? result
-                  : JSON.stringify(result, null, 2)}
-              </pre>
+
+              <p className="text-sm text-zinc-200">{result.summary}</p>
+
+              <div className="flex flex-wrap gap-2">
+                {result.concerns?.map((c, idx) => (
+                  <span
+                    key={idx}
+                    className="text-xs px-3 py-1 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 font-medium"
+                  >
+                    {c.type} ({c.confidence}%)
+                  </span>
+                ))}
+              </div>
+
+              {result.recommendations?.length > 0 && (
+                <div className="space-y-3 pt-2 border-t border-zinc-800">
+                  <h3 className="text-sm font-semibold text-white">
+                    Recommended Products
+                  </h3>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                    {result.recommendations.map((rec, idx) => (
+                      <div
+                        key={idx}
+                        className="p-4 rounded-xl bg-zinc-950 border border-zinc-800 space-y-1"
+                      >
+                        <p className="text-sm font-semibold text-emerald-400">
+                          {rec.name}
+                        </p>
+                        <p className="text-xs text-zinc-400">
+                          {rec.category} • {rec.ingredients}
+                        </p>
+                        <p className="text-xs text-zinc-300 pt-1">
+                          {rec.reason}
+                        </p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
             </div>
           )}
         </main>
