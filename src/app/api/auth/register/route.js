@@ -57,10 +57,10 @@ export async function POST(req) {
       { status: 201 }
     );
   } catch (error) {
-    console.error("Register Error:", error);
-    return NextResponse.json(
-      { error: "Something went wrong. Please try again." },
-      { status: 500 }
-    );
-  }
+  console.error("REGISTER ERROR:", error);
+  return NextResponse.json(
+    { error: error.message || "Something went wrong. Please try again." },
+    { status: 500 }
+  );
+}
 }
