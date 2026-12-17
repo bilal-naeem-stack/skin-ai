@@ -1,13 +1,13 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter, usePathname } from "next/navigation";
 import Link from "next/link";
 import {
   ScanFace,
   History,
   MessageSquare,
-  UserCog,
+  Pencil,
   LogOut,
   Send,
   Sparkles,
@@ -18,6 +18,7 @@ import {
 
 export default function ChatbotPage() {
   const router = useRouter();
+  const pathname = usePathname();
   const [user, setUser] = useState(null);
   const [messages, setMessages] = useState([
     {
@@ -104,10 +105,9 @@ export default function ChatbotPage() {
   ];
 
   const navItems = [
-    { name: "Skin Analysis", href: "/dashboard", icon: ScanFace, active: false },
-    { name: "Scan History", href: "/history", icon: History, active: false },
-    { name: "AI Assistant", href: "/chatbot", icon: MessageSquare, active: true },
-    { name: "Profile Settings", href: "/profile", icon: UserCog, active: false },
+    { name: "Skin Analysis", href: "/dashboard", icon: ScanFace },
+    { name: "Scan History", href: "/history", icon: History },
+    { name: "AI Assistant", href: "/chatbot", icon: MessageSquare },
   ];
 
   return (
@@ -132,12 +132,13 @@ export default function ChatbotPage() {
           <nav className="space-y-1.5">
             {navItems.map((item) => {
               const Icon = item.icon;
+              const isActive = pathname === item.href;
               return (
                 <Link
                   key={item.name}
                   href={item.href}
                   className={`flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition ${
-                    item.active
+                    isActive
                       ? "bg-emerald-500/15 text-emerald-400 border border-emerald-500/30"
                       : "text-zinc-400 hover:bg-zinc-800/70 hover:text-zinc-100"
                   }`}
@@ -152,14 +153,33 @@ export default function ChatbotPage() {
 
         <div className="pt-4 border-t border-zinc-800 space-y-3">
           {user && (
-            <div className="px-2">
-              <p className="text-sm font-semibold text-white truncate">
-                {user.name}
-              </p>
-              <p className="text-xs text-zinc-400 truncate">{user.email}</p>
-            </div>
+            <Link
+              href="/profile"
+              title="Edit Profile"
+              className="flex items-center gap-3 p-2 rounded-xl hover:bg-zinc-800/80 transition group"
+            >
+              {user.avatar ? (
+                <img
+                  src={user.avatar}
+                  alt={user.name}
+                  className="w-9 h-9 rounded-full object-cover border border-emerald-500/40 shrink-0"
+                />
+              ) : (
+                <div className="w-9 h-9 rounded-full bg-emerald-500/15 border border-emerald-500/40 flex items-center justify-center text-emerald-400 text-xs font-bold shrink-0">
+                  {user.name?.charAt(0).toUpperCase() || "U"}
+                </div>
+              )}
+              <div className="min-w-0 flex-1">
+                <p className="text-sm font-semibold text-white truncate group-hover:text-emerald-400 transition">
+                  {user.name}
+                </p>
+                <p className="text-xs text-zinc-400 truncate">{user.email}</p>
+              </div>
+              <Pencil className="w-3.5 h-3.5 text-zinc-500 group-hover:text-emerald-400 shrink-0 transition" />
+            </Link>
           )}
           <button
+            type="button"
             onClick={handleLogout}
             className="w-full flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-zinc-800 hover:bg-red-500/15 hover:text-red-400 hover:border-red-500/30 border border-zinc-700 text-sm text-zinc-300 transition"
           >
@@ -183,6 +203,7 @@ export default function ChatbotPage() {
                   Skin<span className="text-emerald-400">AI</span>
                 </span>
                 <button
+                  type="button"
                   onClick={() => setMobileMenuOpen(false)}
                   className="text-zinc-400 hover:text-white"
                 >
@@ -192,13 +213,14 @@ export default function ChatbotPage() {
               <nav className="space-y-1.5">
                 {navItems.map((item) => {
                   const Icon = item.icon;
+                  const isActive = pathname === item.href;
                   return (
                     <Link
                       key={item.name}
                       href={item.href}
                       onClick={() => setMobileMenuOpen(false)}
                       className={`flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium ${
-                        item.active
+                        isActive
                           ? "bg-emerald-500/15 text-emerald-400 border border-emerald-500/30"
                           : "text-zinc-400 hover:bg-zinc-800"
                       }`}
@@ -210,13 +232,42 @@ export default function ChatbotPage() {
                 })}
               </nav>
             </div>
-            <button
-              onClick={handleLogout}
-              className="w-full flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-zinc-800 text-sm text-zinc-300"
-            >
-              <LogOut className="w-4 h-4" />
-              Logout
-            </button>
+            <div className="pt-4 border-t border-zinc-800 space-y-3">
+              {user && (
+                <Link
+                  href="/profile"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="flex items-center gap-3 p-2 rounded-xl hover:bg-zinc-800/80 transition"
+                >
+                  {user.avatar ? (
+                    <img
+                      src={user.avatar}
+                      alt={user.name}
+                      className="w-9 h-9 rounded-full object-cover border border-emerald-500/40 shrink-0"
+                    />
+                  ) : (
+                    <div className="w-9 h-9 rounded-full bg-emerald-500/15 border border-emerald-500/40 flex items-center justify-center text-emerald-400 text-xs font-bold shrink-0">
+                      {user.name?.charAt(0).toUpperCase() || "U"}
+                    </div>
+                  )}
+                  <div className="min-w-0 flex-1">
+                    <p className="text-sm font-semibold text-white truncate">
+                      {user.name}
+                    </p>
+                    <p className="text-xs text-zinc-400 truncate">{user.email}</p>
+                  </div>
+                  <Pencil className="w-3.5 h-3.5 text-zinc-400 shrink-0" />
+                </Link>
+              )}
+              <button
+                type="button"
+                onClick={handleLogout}
+                className="w-full flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-zinc-800 text-sm text-zinc-300"
+              >
+                <LogOut className="w-4 h-4" />
+                Logout
+              </button>
+            </div>
           </aside>
         </div>
       )}
@@ -226,6 +277,7 @@ export default function ChatbotPage() {
         <header className="h-16 shrink-0 border-b border-zinc-800 bg-zinc-900/50 backdrop-blur px-4 md:px-8 flex items-center justify-between">
           <div className="flex items-center gap-3">
             <button
+              type="button"
               onClick={() => setMobileMenuOpen(true)}
               className="md:hidden p-2 rounded-lg bg-zinc-800 text-zinc-300"
             >
