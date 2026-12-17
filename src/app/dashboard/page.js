@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
+import { useRouter, usePathname } from "next/navigation";
 import Link from "next/link";
 import {
   ScanFace,
@@ -9,26 +9,25 @@ import {
   MessageSquare,
   Pencil,
   LogOut,
-  Send,
+  Upload,
   Sparkles,
-  User,
   Menu,
   X,
+  Image as ImageIcon,
+  Loader2,
 } from "lucide-react";
 
-export default function ChatbotPage() {
+export default function DashboardPage() {
   const router = useRouter();
+  const pathname = usePathname();
   const [user, setUser] = useState(null);
-  const [messages, setMessages] = useState([
-    {
-      sender: "bot",
-      text: "Hi! I'm your SkinAI Assistant. Ask me about acne, blackheads, redness, dark spots, or your daily skincare routine.",
-    },
-  ]);
-  const [input, setInput] = useState("");
-  const [loading, setLoading] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const bottomRef = useRef(null);
+
+  const [selectedFile, setSelectedFile] = useState(null);
+  const [previewUrl, setPreviewUrl] = useState(null);
+  const [analyzing, setAnalyzing] = useState(false);
+  const [result, setResult] = useState(null);
+  const [error, setError] = useState("");
 
   useEffect(() => {
     const fetchUser = async () => {
@@ -47,48 +46,46 @@ export default function ChatbotPage() {
     fetchUser();
   }, [router]);
 
-  useEffect(() => {
-    bottomRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [messages]);
+  const handleFileChange = (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setError("");
+    setResult(null);
+    setSelectedFile(file);
+    setPreviewUrl(URL.createObjectURL(file));
+  };
 
-  const sendMessage = async (textToSend) => {
-    const cleanText = (textToSend ?? input).trim();
-    if (!cleanText || loading) return;
+  const handleAnalyze = async (e) => {
+    e.preventDefault();
+    if (!selectedFile) {
+      setError("Please select a photo first.");
+      return;
+    }
 
-    setMessages((prev) => [...prev, { sender: "user", text: cleanText }]);
-    setInput("");
-    setLoading(true);
+    setAnalyzing(true);
+    setError("");
+    setResult(null);
 
     try {
-      const res = await fetch("/api/chat", {
+      const formData = new FormData();
+      formData.append("image", selectedFile);
+
+      const res = await fetch("/api/analyze", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ message: cleanText }),
+        body: formData,
       });
 
       const data = await res.json();
-      setMessages((prev) => [
-        ...prev,
-        {
-          sender: "bot",
-          text: res.ok
-            ? data.reply
-            : data.error || "Sorry, I couldn't respond right now.",
-        },
-      ]);
+      if (!res.ok) {
+        setError(data.error || "Analysis failed. Please try again.");
+        return;
+      }
+      setResult(data);
     } catch {
-      setMessages((prev) => [
-        ...prev,
-        { sender: "bot", text: "Network error. Please try again." },
-      ]);
+      setError("Network error. Please try again.");
     } finally {
-      setLoading(false);
+      setAnalyzing(false);
     }
-  };
-
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    sendMessage();
   };
 
   const handleLogout = async () => {
@@ -96,17 +93,10 @@ export default function ChatbotPage() {
     router.push("/login");
   };
 
-  const quickPrompts = [
-    "How to reduce acne?",
-    "Best routine for blackheads?",
-    "How to calm redness?",
-    "Give me a morning & night routine",
-  ];
-
   const navItems = [
-    { name: "Skin Analysis", href: "/dashboard", icon: ScanFace, active: false },
-    { name: "Scan History", href: "/history", icon: History, active: false },
-    { name: "AI Assistant", href: "/chatbot", icon: MessageSquare, active: true },
+    { name: "Skin Analysis", href: "/dashboard", icon: ScanFace },
+    { name: "Scan History", href: "/history", icon: History },
+    { name: "AI Assistant", href: "/chatbot", icon: MessageSquare },
   ];
 
   return (
@@ -131,12 +121,13 @@ export default function ChatbotPage() {
           <nav className="space-y-1.5">
             {navItems.map((item) => {
               const Icon = item.icon;
+              const isActive = pathname === item.href;
               return (
                 <Link
                   key={item.name}
                   href={item.href}
                   className={`flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition ${
-                    item.active
+                    isActive
                       ? "bg-emerald-500/15 text-emerald-400 border border-emerald-500/30"
                       : "text-zinc-400 hover:bg-zinc-800/70 hover:text-zinc-100"
                   }`}
@@ -177,6 +168,7 @@ export default function ChatbotPage() {
             </Link>
           )}
           <button
+            type="button"
             onClick={handleLogout}
             className="w-full flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-zinc-800 hover:bg-red-500/15 hover:text-red-400 hover:border-red-500/30 border border-zinc-700 text-sm text-zinc-300 transition"
           >
@@ -200,6 +192,7 @@ export default function ChatbotPage() {
                   Skin<span className="text-emerald-400">AI</span>
                 </span>
                 <button
+                  type="button"
                   onClick={() => setMobileMenuOpen(false)}
                   className="text-zinc-400 hover:text-white"
                 >
@@ -209,13 +202,14 @@ export default function ChatbotPage() {
               <nav className="space-y-1.5">
                 {navItems.map((item) => {
                   const Icon = item.icon;
+                  const isActive = pathname === item.href;
                   return (
                     <Link
                       key={item.name}
                       href={item.href}
                       onClick={() => setMobileMenuOpen(false)}
                       className={`flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium ${
-                        item.active
+                        isActive
                           ? "bg-emerald-500/15 text-emerald-400 border border-emerald-500/30"
                           : "text-zinc-400 hover:bg-zinc-800"
                       }`}
@@ -255,6 +249,7 @@ export default function ChatbotPage() {
                 </Link>
               )}
               <button
+                type="button"
                 onClick={handleLogout}
                 className="w-full flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-zinc-800 text-sm text-zinc-300"
               >
@@ -266,11 +261,12 @@ export default function ChatbotPage() {
         </div>
       )}
 
-      {/* Main Chat Container */}
-      <div className="flex-1 flex flex-col h-screen min-w-0">
+      {/* Main Content */}
+      <div className="flex-1 flex flex-col min-h-screen min-w-0">
         <header className="h-16 shrink-0 border-b border-zinc-800 bg-zinc-900/50 backdrop-blur px-4 md:px-8 flex items-center justify-between">
           <div className="flex items-center gap-3">
             <button
+              type="button"
               onClick={() => setMobileMenuOpen(true)}
               className="md:hidden p-2 rounded-lg bg-zinc-800 text-zinc-300"
             >
@@ -278,92 +274,91 @@ export default function ChatbotPage() {
             </button>
             <div>
               <h2 className="text-base md:text-lg font-semibold text-white">
-                AI Skincare Assistant
+                Skin Analysis
               </h2>
               <p className="text-xs text-zinc-400 hidden sm:block">
-                General skincare guidance — not a substitute for professional medical diagnosis.
+                Upload a clear facial photo to detect visible skin concerns.
               </p>
             </div>
           </div>
         </header>
 
-        <main className="flex-1 overflow-y-auto p-4 md:p-8 max-w-4xl w-full mx-auto space-y-4">
-          {messages.map((msg, idx) => (
-            <div
-              key={idx}
-              className={`flex items-start gap-3 ${
-                msg.sender === "user" ? "justify-end" : "justify-start"
-              }`}
+        <main className="flex-1 p-4 md:p-8 max-w-4xl w-full mx-auto space-y-6">
+          <form
+            onSubmit={handleAnalyze}
+            className="bg-zinc-900/80 border border-zinc-800 rounded-2xl p-6 space-y-5"
+          >
+            <label
+              htmlFor="skin-photo"
+              className="flex flex-col items-center justify-center border-2 border-dashed border-zinc-700 hover:border-emerald-500/60 rounded-2xl p-8 cursor-pointer transition bg-zinc-950/50"
             >
-              {msg.sender === "bot" && (
-                <div className="w-8 h-8 rounded-lg bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center shrink-0">
-                  <Sparkles className="w-4 h-4 text-emerald-400" />
+              {previewUrl ? (
+                <img
+                  src={previewUrl}
+                  alt="Preview"
+                  className="max-h-72 rounded-xl object-contain"
+                />
+              ) : (
+                <div className="flex flex-col items-center text-center space-y-2">
+                  <div className="w-12 h-12 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center">
+                    <ImageIcon className="w-6 h-6 text-emerald-400" />
+                  </div>
+                  <p className="text-sm font-medium text-white">
+                    Click to upload a face photo
+                  </p>
+                  <p className="text-xs text-zinc-400">
+                    JPG, PNG or WEBP • Good lighting recommended
+                  </p>
                 </div>
               )}
+              <input
+                id="skin-photo"
+                type="file"
+                accept="image/*"
+                onChange={handleFileChange}
+                className="hidden"
+              />
+            </label>
 
-              <div
-                className={`max-w-[80%] px-4 py-3 rounded-2xl text-sm whitespace-pre-line leading-relaxed ${
-                  msg.sender === "user"
-                    ? "bg-emerald-500 text-zinc-950 font-medium rounded-tr-sm"
-                    : "bg-zinc-900 border border-zinc-800 text-zinc-200 rounded-tl-sm"
-                }`}
-              >
-                {msg.text}
+            {error && (
+              <div className="p-3 rounded-xl bg-red-500/10 border border-red-500/30 text-red-400 text-sm">
+                {error}
               </div>
+            )}
 
-              {msg.sender === "user" && (
-                <div className="w-8 h-8 rounded-lg bg-zinc-800 flex items-center justify-center shrink-0">
-                  <User className="w-4 h-4 text-zinc-300" />
-                </div>
+            <button
+              type="submit"
+              disabled={analyzing || !selectedFile}
+              className="w-full py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-semibold text-sm transition disabled:opacity-50 flex items-center justify-center gap-2"
+            >
+              {analyzing ? (
+                <>
+                  <Loader2 className="w-4 h-4 animate-spin" />
+                  Analyzing...
+                </>
+              ) : (
+                <>
+                  <Upload className="w-4 h-4" />
+                  Analyze Skin
+                </>
               )}
-            </div>
-          ))}
+            </button>
+          </form>
 
-          {loading && (
-            <div className="flex items-center gap-3 text-xs text-zinc-400">
-              <div className="w-8 h-8 rounded-lg bg-emerald-500/15 flex items-center justify-center">
-                <Sparkles className="w-4 h-4 text-emerald-400 animate-pulse" />
+          {result && (
+            <div className="bg-zinc-900/80 border border-zinc-800 rounded-2xl p-6 space-y-3">
+              <div className="flex items-center gap-2 text-emerald-400 font-semibold">
+                <Sparkles className="w-4 h-4" />
+                Analysis Result
               </div>
-              Thinking...
+              <pre className="text-sm text-zinc-200 whitespace-pre-wrap leading-relaxed bg-zinc-950 p-4 rounded-xl border border-zinc-800">
+                {typeof result === "string"
+                  ? result
+                  : JSON.stringify(result, null, 2)}
+              </pre>
             </div>
           )}
-          <div ref={bottomRef} />
         </main>
-
-        <footer className="shrink-0 border-t border-zinc-800 bg-zinc-900/40 p-4">
-          <div className="max-w-4xl mx-auto space-y-3">
-            <div className="flex flex-wrap gap-2">
-              {quickPrompts.map((q) => (
-                <button
-                  key={q}
-                  type="button"
-                  onClick={() => sendMessage(q)}
-                  className="text-xs px-3 py-1.5 rounded-full bg-zinc-900 border border-zinc-700 hover:border-emerald-400 text-zinc-300 hover:text-emerald-300 transition"
-                >
-                  {q}
-                </button>
-              ))}
-            </div>
-
-            <form onSubmit={handleSubmit} className="flex gap-2">
-              <input
-                type="text"
-                value={input}
-                onChange={(e) => setInput(e.target.value)}
-                placeholder="Ask about acne, blackheads, redness, dark spots..."
-                className="flex-1 px-4 py-2.5 rounded-xl bg-zinc-900 border border-zinc-700 text-sm text-white focus:outline-none focus:border-emerald-400"
-              />
-              <button
-                type="submit"
-                disabled={loading || !input.trim()}
-                className="px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-semibold transition disabled:opacity-50 flex items-center gap-1.5 text-sm"
-              >
-                <Send className="w-4 h-4" />
-                Send
-              </button>
-            </form>
-          </div>
-        </footer>
       </div>
     </div>
   );
