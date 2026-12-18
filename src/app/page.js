@@ -1,10 +1,10 @@
 import Link from "next/link";
+import Navbar from "@/components/Navbar";
 import {
   ScanFace,
   Sparkles,
   Camera,
   ShieldCheck,
-  ArrowRight,
   CheckCircle2,
   Activity,
   History,
@@ -44,47 +44,8 @@ export default function HomePage() {
 
   return (
     <div className="min-h-screen bg-zinc-950 text-zinc-100 flex flex-col">
-      {/* Top Navbar */}
-      <header className="sticky top-0 z-50 h-16 border-b border-zinc-800/80 bg-zinc-950/85 backdrop-blur px-4 md:px-10 flex items-center justify-between">
-        <Link href="/" className="flex items-center gap-2.5">
-          <div className="w-9 h-9 rounded-xl bg-emerald-500/15 border border-emerald-500/40 flex items-center justify-center">
-            <ScanFace className="w-5 h-5 text-emerald-400" />
-          </div>
-          <div>
-            <h1 className="text-lg font-bold text-white leading-none">
-              Skin<span className="text-emerald-400">AI</span>
-            </h1>
-            <p className="text-[10px] text-zinc-400 mt-0.5">
-              Analysis Platform
-            </p>
-          </div>
-        </Link>
-
-        <nav className="hidden md:flex items-center gap-6 text-sm text-zinc-400">
-          <a href="#steps" className="hover:text-white transition">
-            How it works
-          </a>
-          <a href="#features" className="hover:text-white transition">
-            Features
-          </a>
-        </nav>
-
-        <div className="flex items-center gap-2.5">
-          <Link
-            href="/login"
-            className="px-4 py-2 rounded-xl text-sm font-medium text-zinc-300 hover:text-white hover:bg-zinc-900 transition"
-          >
-            Login
-          </Link>
-          <Link
-            href="/register"
-            className="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-zinc-950 text-sm font-semibold transition flex items-center gap-1.5"
-          >
-            Get Started
-            <ArrowRight className="w-4 h-4" />
-          </Link>
-        </div>
-      </header>
+      {/* Top Navbar with Mega Menu */}
+      <Navbar />
 
       {/* Hero Section */}
       <section className="max-w-6xl w-full mx-auto px-4 md:px-10 py-14 md:py-20 grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
