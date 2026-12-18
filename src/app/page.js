@@ -140,18 +140,25 @@ export default function HomePage() {
 
         {/* Visual Scan Preview Card */}
         <div className="relative mx-auto w-full max-w-md">
-          <div className="relative rounded-3xl border border-zinc-800 bg-zinc-900/80 p-5 overflow-hidden shadow-2xl">
-            <div className="relative aspect-[4/5] rounded-2xl bg-gradient-to-br from-zinc-800 via-zinc-900 to-emerald-950/60 border border-zinc-700/60 flex flex-col items-center justify-center overflow-hidden">
-              {/* Scan line animation */}
-              <div className="absolute inset-x-0 top-1/2 h-0.5 bg-emerald-400/70 shadow-[0_0_20px_#34d399]" />
+          <div className="relative rounded-3xl border border-zinc-800 bg-zinc-900/80 p-4 overflow-hidden shadow-2xl">
+            <div className="relative aspect-[4/5] rounded-2xl border border-zinc-700/60 overflow-hidden bg-zinc-950">
+              {/* Demo Face Image */}
+              <img
+                src="/demo-face.jpg"
+                alt="SkinAI Demo Scan"
+                className="w-full h-full object-cover object-top"
+              />
 
-              <div className="w-36 h-44 rounded-full border-2 border-dashed border-emerald-400/60 flex items-center justify-center">
-                <ScanFace className="w-16 h-16 text-emerald-400/80" />
+              {/* Subtle Dark Overlay */}
+              <div className="absolute inset-0 bg-gradient-to-t from-zinc-950/80 via-transparent to-zinc-950/20" />
+
+              {/* Scanning Line */}
+              <div className="absolute inset-x-0 top-1/2 h-0.5 bg-emerald-400 shadow-[0_0_20px_#34d399]" />
+
+              {/* Face Mesh Circle */}
+              <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+                <div className="w-48 h-60 rounded-full border-2 border-dashed border-emerald-400/70" />
               </div>
-
-              <p className="text-xs text-emerald-300 font-medium mt-4 bg-zinc-950/70 px-3 py-1 rounded-full border border-emerald-500/30">
-                AI Face Mesh Ready
-              </p>
 
               {/* Floating Score Badges */}
               {metrics.map((m) => (
@@ -163,19 +170,24 @@ export default function HomePage() {
                     left: m.left,
                     right: m.right,
                   }}
-                  className="absolute px-3 py-1.5 rounded-xl bg-zinc-950/90 border border-zinc-700/80 backdrop-blur text-center shadow-lg"
+                  className="absolute px-3 py-1.5 rounded-xl bg-zinc-950/85 border border-emerald-500/40 backdrop-blur text-center shadow-lg"
                 >
                   <p className="text-sm font-bold text-emerald-400 leading-none">
                     {m.score}
                   </p>
-                  <p className="text-[10px] text-zinc-300 mt-0.5">{m.label}</p>
+                  <p className="text-[10px] text-zinc-200 mt-0.5">{m.label}</p>
                 </div>
               ))}
+
+              {/* Bottom Badge */}
+              <div className="absolute bottom-3 inset-x-0 flex justify-center">
+                <p className="text-[11px] text-emerald-300 font-medium bg-zinc-950/80 px-3 py-1 rounded-full border border-emerald-500/30 backdrop-blur">
+                  AI Face Mesh Ready
+                </p>
+              </div>
             </div>
           </div>
         </div>
-      </section>
-
       {/* 4 Simple Steps */}
       <section
         id="steps"
