@@ -90,16 +90,24 @@ export default function HistoryPage() {
       {/* Desktop Sidebar */}
       <aside className="hidden md:flex md:flex-col w-64 bg-zinc-900/90 border-r border-zinc-800 p-5 justify-between">
         <div>
-       <Link
-  href="/"
-  onClick={() => setMobileMenuOpen(false)}
-  className="flex items-center gap-2 text-lg font-bold text-white hover:text-emerald-400 transition"
->
-  <ScanFace className="w-5 h-5 text-emerald-400" />
-  <span>
-    Skin<span className="text-emerald-400">AI</span>
-  </span>
-</Link>
+          <Link
+            href="/"
+            title="Back to Home"
+            className="flex items-center gap-2.5 px-2 mb-8 group"
+          >
+            <div className="w-9 h-9 rounded-xl bg-emerald-500/15 border border-emerald-500/40 flex items-center justify-center group-hover:bg-emerald-500/25 transition">
+              <ScanFace className="w-5 h-5 text-emerald-400" />
+            </div>
+            <div>
+              <h1 className="text-lg font-bold text-white leading-none group-hover:text-emerald-400 transition">
+                Skin<span className="text-emerald-400">AI</span>
+              </h1>
+              <p className="text-[11px] text-zinc-400 mt-0.5">
+                ← Back to Home
+              </p>
+            </div>
+          </Link>
+
           <nav className="space-y-1.5">
             {navItems.map((item) => {
               const Icon = item.icon;
@@ -170,9 +178,23 @@ export default function HistoryPage() {
           <aside className="relative w-64 max-w-[80%] bg-zinc-900 border-r border-zinc-800 p-5 flex flex-col justify-between z-10">
             <div>
               <div className="flex items-center justify-between mb-8">
-                <span className="text-lg font-bold text-white">
-                  Skin<span className="text-emerald-400">AI</span>
-                </span>
+                <Link
+                  href="/"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="flex items-center gap-2.5 group"
+                >
+                  <div className="w-8 h-8 rounded-xl bg-emerald-500/15 border border-emerald-500/40 flex items-center justify-center">
+                    <ScanFace className="w-4 h-4 text-emerald-400" />
+                  </div>
+                  <div>
+                    <h1 className="text-base font-bold text-white leading-none group-hover:text-emerald-400 transition">
+                      Skin<span className="text-emerald-400">AI</span>
+                    </h1>
+                    <p className="text-[10px] text-zinc-400 mt-0.5">
+                      ← Back to Home
+                    </p>
+                  </div>
+                </Link>
                 <button
                   type="button"
                   onClick={() => setMobileMenuOpen(false)}
