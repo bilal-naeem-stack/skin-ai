@@ -144,7 +144,7 @@ export default function HomePage() {
             <div className="relative aspect-[4/5] rounded-2xl border border-zinc-700/60 overflow-hidden bg-zinc-950">
               {/* Demo Face Image */}
               <img
-                src="/demo-face.jpg"
+                src="/demo-face.jpeg"
                 alt="SkinAI Demo Scan"
                 className="w-full h-full object-cover object-top"
               />
