@@ -188,6 +188,8 @@ export default function HomePage() {
             </div>
           </div>
         </div>
+      </section>
+
       {/* 4 Simple Steps */}
       <section
         id="steps"
